@@ -1,0 +1,7 @@
+{
+    "vehicleNumber": "ABC-1234",
+    "driverName": "John Doe",
+    "cabType": "SEDAN",
+    "available": true,
+    "currentLocation": "Downtown"
+}

@@ -1,0 +1,4 @@
+com\taxi\gateway\ApiGatewayApplication.class
+com\taxi\gateway\filter\RouteValidator.class
+com\taxi\gateway\filter\AuthenticationFilter.class
+com\taxi\gateway\filter\AuthenticationFilter$Config.class

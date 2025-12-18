@@ -1,0 +1,8 @@
+com\taxi\booking\client\BillingClient.class
+com\taxi\booking\dto\CabDTO.class
+com\taxi\booking\repository\BookingRepository.class
+com\taxi\booking\client\CabClient.class
+com\taxi\booking\BookingServiceApplication.class
+com\taxi\booking\controller\BookingController.class
+com\taxi\booking\service\BookingService.class
+com\taxi\booking\entity\Booking.class

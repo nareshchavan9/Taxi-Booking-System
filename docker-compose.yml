@@ -1,0 +1,211 @@
+version: '3.8'
+
+services:
+  # Databases
+  # Databases
+  employee_db:
+    image: mysql:8.0
+    container_name: employee_db
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: employee_db
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - taxi-network
+
+  cab_db:
+    image: mysql:8.0
+    container_name: cab_db
+    ports:
+      - "3308:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: cab_db
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - taxi-network
+
+  booking_db:
+    image: mysql:8.0
+    container_name: booking_db
+    ports:
+      - "3309:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: booking_db
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - taxi-network
+
+  billing_db:
+    image: mysql:8.0
+    container_name: billing_db
+    ports:
+      - "3310:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: billing_db
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - taxi-network
+
+  # Service Discovery
+  discovery-service:
+    image: discovery-service:latest
+    container_name: discovery-service
+    build:
+      context: ./backend/discovery-service
+      dockerfile: Dockerfile
+    ports:
+      - "8761:8761"
+    environment:
+      - EUREKA_CLIENT_REGISTER_WITH_EUREKA=false
+      - EUREKA_CLIENT_FETCH_REGISTRY=false
+    healthcheck:
+      test: [ "CMD", "nc", "-z", "localhost", "8761" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - taxi-network
+
+  # API Gateway
+  api-gateway:
+    image: api-gateway:latest
+    container_name: api-gateway
+    build:
+      context: ./backend/api-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "9090:9090"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
+      - SPRING_CLOUD_GATEWAY_GLOBALCORS_CORS_CONFIGURATIONS_[/**]_ALLOWED_ORIGINS=*
+      - SPRING_CLOUD_GATEWAY_GLOBALCORS_CORS_CONFIGURATIONS_[/**]_ALLOWED_METHODS=*
+      - SPRING_CLOUD_GATEWAY_GLOBALCORS_CORS_CONFIGURATIONS_[/**]_ALLOWED_HEADERS=*
+      - SPRING_CLOUD_GATEWAY_ROUTES_0_URI=lb://EMPLOYEE-SERVICE
+      - SPRING_CLOUD_GATEWAY_ROUTES_0_PREDICATES_0=Path=/employees/**
+      - SPRING_CLOUD_GATEWAY_ROUTES_0_FILTERS_0=AuthenticationFilter
+      - SPRING_CLOUD_GATEWAY_ROUTES_1_URI=lb://CAB-SERVICE
+      - SPRING_CLOUD_GATEWAY_ROUTES_1_PREDICATES_0=Path=/cabs/**
+      - SPRING_CLOUD_GATEWAY_ROUTES_2_URI=lb://BOOKING-SERVICE
+      - SPRING_CLOUD_GATEWAY_ROUTES_2_PREDICATES_0=Path=/bookings/**
+      # - SPRING_CLOUD_GATEWAY_ROUTES_2_FILTERS_0=AuthenticationFilter # Temporarily disabled for testing
+      - SPRING_CLOUD_GATEWAY_ROUTES_3_URI=lb://BILLING-SERVICE
+      - SPRING_CLOUD_GATEWAY_ROUTES_3_PREDICATES_0=Path=/billing/**
+      - SPRING_CLOUD_GATEWAY_ROUTES_3_FILTERS_0=AuthenticationFilter
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    networks:
+      - taxi-network
+
+  # Microservices
+  employee-service:
+    image: employee-service:latest
+    container_name: employee-service
+    build:
+      context: ./backend/employee-service
+      dockerfile: Dockerfile
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://employee_db:3306/employee_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
+    depends_on:
+      employee_db:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    networks:
+      - taxi-network
+
+  cab-service:
+    image: cab-service:latest
+    container_name: cab-service
+    build:
+      context: ./backend/cab-service
+      dockerfile: Dockerfile
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://cab_db:3306/cab_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
+    depends_on:
+      cab_db:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    networks:
+      - taxi-network
+
+  booking-service:
+    image: booking-service:latest
+    container_name: booking-service
+    build:
+      context: ./backend/booking-service
+      dockerfile: Dockerfile
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://booking_db:3306/booking_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
+    depends_on:
+      booking_db:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    networks:
+      - taxi-network
+
+  billing-service:
+    image: billing-service:latest
+    container_name: billing-service
+    build:
+      context: ./backend/billing-service
+      dockerfile: Dockerfile
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://billing_db:3306/billing_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
+    depends_on:
+      billing_db:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    networks:
+      - taxi-network
+
+  frontend:
+    image: frontend-react:latest
+    container_name: frontend-react
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    networks:
+      - taxi-network
+
+networks:
+  taxi-network:
+    driver: bridge
