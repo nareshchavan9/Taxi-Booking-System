@@ -17,8 +17,8 @@ public class BillingController {
     // Simulation endpoint to add charge to a monthly bill
     @PostMapping("/addCharge")
     public Bill addCharge(@RequestParam Long companyId, @RequestParam Long driverId, @RequestParam String driverName,
-            @RequestParam String month, @RequestParam Double amount) {
-        return service.generateBill(companyId, driverId, driverName, month, amount);
+            @RequestParam String month, @RequestParam Double amount, @RequestParam(required = false) Long bookingId) {
+        return service.generateBill(companyId, driverId, driverName, month, amount, bookingId);
     }
 
     @GetMapping("/history/{companyId}")

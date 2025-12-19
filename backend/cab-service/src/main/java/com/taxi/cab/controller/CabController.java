@@ -46,8 +46,8 @@ public class CabController {
     @GetMapping("/driver/{driverId}")
     public ResponseEntity<Cab> getCabByDriverId(@PathVariable Long driverId) {
         return cabService.getCabByDriverId(driverId)
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{id}/seats")
@@ -55,6 +55,16 @@ public class CabController {
             @PathVariable Long id,
             @RequestParam int seats) {
         return ResponseEntity.ok(cabService.updateAvailableSeats(id, seats));
+    }
+
+    @PutMapping("/{id}/increment-seats")
+    public ResponseEntity<Cab> incrementSeats(@PathVariable Long id) {
+        return ResponseEntity.ok(cabService.incrementAvailableSeats(id));
+    }
+
+    @PutMapping("/{id}/decrement-seats")
+    public ResponseEntity<Cab> decrementSeats(@PathVariable Long id) {
+        return ResponseEntity.ok(cabService.decrementAvailableSeats(id));
     }
 
     @PutMapping("/{id}")

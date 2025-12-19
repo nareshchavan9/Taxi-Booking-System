@@ -116,127 +116,199 @@ const FinanceDashboard = () => {
     if (loading) return <Container sx={{ mt: 4 }}><Typography>Loading Bills...</Typography></Container>;
 
     return (
-        <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                <Typography variant="h4" fontWeight="bold">Finance Dashboard</Typography>
-                <Button variant="outlined" startIcon={<span className="material-icons">account_circle</span>} onClick={handleOpenProfile}>
-                    My Profile
-                </Button>
-            </Box>
+        <Box className="auth-background" sx={{ py: 8, display: 'block', minHeight: '100vh' }}>
+            <Container maxWidth="lg">
+                <Box className="glass-card fade-in" sx={{ p: { xs: 2, md: 4 }, minHeight: '80vh' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+                        <Box>
+                            <Typography variant="h3" sx={{ fontWeight: 700, mb: 1, color: 'var(--primary-gold)', fontFamily: 'Outfit' }}>
+                                Finance Control
+                            </Typography>
+                            <Typography variant="subtitle1" sx={{ color: 'var(--text-secondary)' }}>
+                                {user?.username} - Accounts & Invoices
+                            </Typography>
+                        </Box>
+                        <Button
+                            variant="outlined"
+                            onClick={handleOpenProfile}
+                            sx={{
+                                borderRadius: '12px',
+                                color: 'var(--primary-gold)',
+                                borderColor: 'var(--primary-gold)',
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                px: 3,
+                                '&:hover': { borderColor: 'var(--primary-gold-hover)', bgcolor: 'rgba(212,175,55,0.05)' }
+                            }}
+                        >
+                            My Profile
+                        </Button>
+                    </Box>
 
-            {message.text && (
-                <Alert severity={message.type || 'info'} sx={{ mb: 3 }} onClose={() => setMessage({ type: '', text: '' })}>
-                    {message.text}
-                </Alert>
-            )}
+                    {message.text && (
+                        <Alert
+                            severity={message.type === 'error' ? 'error' : (message.type === 'success' ? 'success' : 'info')}
+                            sx={{ mb: 3, borderRadius: '12px', bgcolor: 'rgba(255,255,255,0.05)', color: message.type === 'error' ? '#ff5252' : '#4fc3f7', border: '1px solid rgba(255,255,255,0.1)' }}
+                            onClose={() => setMessage({ type: '', text: '' })}
+                        >
+                            {message.text}
+                        </Alert>
+                    )}
 
-            <Paper sx={{ width: '100%', overflow: 'hidden', borderRadius: 2, boxShadow: 3 }}>
-                <Box sx={{ p: 2, bgcolor: '#f5f5f5', borderBottom: '1px solid #ddd' }}>
-                    <Typography variant="h6">Company Invoices - {user?.username} (Admin)</Typography>
-                </Box>
-                <TableContainer>
-                    <Table stickyHeader>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell><strong>Bill ID</strong></TableCell>
-                                <TableCell><strong>Driver Name</strong></TableCell>
-                                <TableCell><strong>Billing Month</strong></TableCell>
-                                <TableCell><strong>Total Amount</strong></TableCell>
-                                <TableCell><strong>Status</strong></TableCell>
-                                <TableCell align="right"><strong>Actions</strong></TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {bills.length === 0 ? (
-                                <TableRow>
-                                    <TableCell colSpan={5} align="center">
-                                        <Typography color="text.secondary" sx={{ py: 2 }}>No billing history found.</Typography>
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                bills.map((bill) => (
-                                    <TableRow key={bill.id} hover>
-                                        <TableCell>#{bill.id}</TableCell>
-                                        <TableCell>{bill.driverName || 'N/A'}</TableCell>
-                                        <TableCell>{bill.month}</TableCell>
-                                        <TableCell>${bill.totalAmount?.toFixed(2)}</TableCell>
-                                        <TableCell>
-                                            <Chip
-                                                label={bill.status}
-                                                color={bill.status === 'PAID' ? 'success' : 'warning'}
-                                                size="small"
-                                            />
-                                        </TableCell>
-                                        <TableCell align="right">
-                                            {bill.status === 'DUE' && (
-                                                <Button
-                                                    size="small"
-                                                    variant="contained"
-                                                    color="success"
-                                                    onClick={() => handlePayBill(bill.id)}
-                                                    sx={{ mr: 1 }}
-                                                >
-                                                    Mark Paid
-                                                </Button>
-                                            )}
-                                            <Button
-                                                size="small"
-                                                variant="outlined"
-                                                color="error"
-                                                onClick={() => handleDeleteBill(bill.id)}
-                                            >
-                                                Delete
-                                            </Button>
-                                        </TableCell>
+                    <Box className="glass-card" sx={{ overflow: 'hidden', borderRadius: '16px', border: '1px solid var(--glass-border)', bgcolor: 'rgba(255,255,255,0.01)' }}>
+                        <Box sx={{ p: 2.5, bgcolor: 'rgba(255,255,255,0.03)', borderBottom: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Typography variant="h6" sx={{ color: 'white', fontWeight: 600 }}>Master Invoice Registry</Typography>
+                            <Chip label="FINANCE ADMIN" size="small" sx={{ bgcolor: 'var(--primary-gold)', color: 'black', fontWeight: 700 }} />
+                        </Box>
+                        <TableContainer sx={{ maxHeight: '60vh' }}>
+                            <Table stickyHeader sx={{ '& .MuiTableCell-stickyHeader': { bgcolor: 'rgba(40,40,40,0.95)', color: 'var(--primary-gold)', fontWeight: 700, borderBottom: '2px solid var(--glass-border)' } }}>
+                                <TableHead>
+                                    <TableRow>
+                                        <TableCell>Bill ID</TableCell>
+                                        <TableCell>Driver Name</TableCell>
+                                        <TableCell>Billing Month</TableCell>
+                                        <TableCell>Total Amount</TableCell>
+                                        <TableCell>Status</TableCell>
+                                        <TableCell align="right">Actions</TableCell>
                                     </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-            </Paper>
+                                </TableHead>
+                                <TableBody>
+                                    {bills.length === 0 ? (
+                                        <TableRow>
+                                            <TableCell colSpan={6} align="center" sx={{ py: 8, color: 'var(--text-secondary)', borderBottom: 'none' }}>
+                                                <Typography variant="body1">No billing history found in the registry.</Typography>
+                                            </TableCell>
+                                        </TableRow>
+                                    ) : (
+                                        bills.map((bill) => (
+                                            <TableRow key={bill.id} hover sx={{ '&:hover': { bgcolor: 'rgba(255,255,255,0.02) !important' } }}>
+                                                <TableCell sx={{ color: 'white', borderBottomColor: 'var(--glass-border)' }}>#{bill.id}</TableCell>
+                                                <TableCell sx={{ color: 'white', borderBottomColor: 'var(--glass-border)' }}>{bill.driverName || 'N/A'}</TableCell>
+                                                <TableCell sx={{ color: 'var(--text-secondary)', borderBottomColor: 'var(--glass-border)' }}>{bill.month}</TableCell>
+                                                <TableCell sx={{ color: 'white', fontWeight: 600, borderBottomColor: 'var(--glass-border)' }}>₹{bill.totalAmount?.toFixed(2)}</TableCell>
+                                                <TableCell sx={{ borderBottomColor: 'var(--glass-border)' }}>
+                                                    <Chip
+                                                        label={bill.status}
+                                                        size="small"
+                                                        sx={{
+                                                            bgcolor: bill.status === 'PAID' ? 'rgba(76,175,80,0.1)' : 'rgba(212,175,55,0.1)',
+                                                            color: bill.status === 'PAID' ? '#4caf50' : 'var(--primary-gold)',
+                                                            fontWeight: 700,
+                                                            border: `1px solid ${bill.status === 'PAID' ? 'rgba(76,175,80,0.3)' : 'rgba(212,175,55,0.3)'}`
+                                                        }}
+                                                    />
+                                                </TableCell>
+                                                <TableCell align="right" sx={{ borderBottomColor: 'var(--glass-border)' }}>
+                                                    {bill.status === 'DUE' && (
+                                                        <Button
+                                                            size="small"
+                                                            variant="contained"
+                                                            onClick={() => handlePayBill(bill.id)}
+                                                            sx={{
+                                                                mr: 1,
+                                                                borderRadius: '8px',
+                                                                bgcolor: '#4caf50',
+                                                                color: 'white',
+                                                                fontWeight: 600,
+                                                                textTransform: 'none',
+                                                                '&:hover': { bgcolor: '#45a049' }
+                                                            }}
+                                                        >
+                                                            Mark Paid
+                                                        </Button>
+                                                    )}
+                                                    <Button
+                                                        size="small"
+                                                        variant="outlined"
+                                                        color="error"
+                                                        onClick={() => handleDeleteBill(bill.id)}
+                                                        sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}
+                                                    >
+                                                        Delete
+                                                    </Button>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    </Box>
+                </Box>
+            </Container>
 
             {/* Profile Dialog */}
-            <Dialog open={profileDialog} onClose={() => setProfileDialog(false)} maxWidth="sm" fullWidth>
-                <DialogTitle>Finance Administrator Profile</DialogTitle>
+            <Dialog open={profileDialog} onClose={() => setProfileDialog(false)} maxWidth="sm" fullWidth
+                PaperProps={{ className: 'glass-card', sx: { bgcolor: 'rgba(30,30,30,0.9)', backdropFilter: 'blur(10px)', color: 'white' } }}
+            >
+                <DialogTitle sx={{ color: 'var(--primary-gold)', fontWeight: 600 }}>Finance Executive Profile</DialogTitle>
                 <DialogContent>
-                    <Box sx={{ pt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <Box sx={{ pt: 2, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
                         <TextField
-                            label="Name"
+                            label="Account Manager"
                             value={profileData.name}
                             onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
                             fullWidth
+                            sx={inputStyles}
                         />
                         <TextField
                             label="Email"
                             value={profileData.email}
-                            onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
+                            disabled
                             fullWidth
+                            sx={{ ...inputStyles, opacity: 0.7 }}
                         />
                         <TextField
-                            label="New Password (leave blank to keep current)"
+                            label="Security Credentials (New Password)"
                             type="password"
+                            placeholder="Leave blank to keep current"
                             value={profileData.password}
                             onChange={(e) => setProfileData({ ...profileData, password: e.target.value })}
                             fullWidth
+                            sx={inputStyles}
                         />
-                        <Typography variant="caption" color="text.secondary">
-                            Role: {profileData.role} (Cannot be changed)
-                        </Typography>
+                        <Box sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.05)', borderRadius: 2, border: '1px solid var(--glass-border)' }}>
+                            <Typography variant="body2" color="var(--text-secondary)">Access Level: <strong>{profileData.role}</strong> (Company Financials)</Typography>
+                        </Box>
                     </Box>
                 </DialogContent>
-                <DialogActions sx={{ justifyContent: 'space-between', px: 3, pb: 2 }}>
-                    <Button onClick={handleDeleteProfile} color="error" variant="outlined">
-                        Delete Account
+                <DialogActions sx={{ justifyContent: 'space-between', p: 3 }}>
+                    <Button onClick={handleDeleteProfile} color="error" variant="outlined" sx={{ borderRadius: '12px', textTransform: 'none' }}>
+                        Decommission Account
                     </Button>
                     <Box>
-                        <Button onClick={() => setProfileDialog(false)} sx={{ mr: 1 }}>Cancel</Button>
-                        <Button onClick={handleUpdateProfile} variant="contained">Update</Button>
+                        <Button onClick={() => setProfileDialog(false)} sx={{ color: 'var(--text-secondary)', mr: 1 }}>Cancel</Button>
+                        <Button
+                            onClick={handleUpdateProfile}
+                            variant="contained"
+                            sx={{
+                                bgcolor: 'var(--primary-gold)',
+                                color: 'black',
+                                fontWeight: 700,
+                                borderRadius: '12px',
+                                px: 4,
+                                '&:hover': { bgcolor: 'var(--primary-gold-hover)' }
+                            }}
+                        >
+                            Update
+                        </Button>
                     </Box>
                 </DialogActions>
             </Dialog>
-        </Container>
+        </Box>
     );
+};
+
+const inputStyles = {
+    '& .MuiOutlinedInput-root': {
+        borderRadius: '12px',
+        color: 'white',
+        '& fieldset': { borderColor: 'rgba(255,255,255,0.2)' },
+        '&:hover fieldset': { borderColor: 'var(--primary-gold)' },
+        '&.Mui-focused fieldset': { borderColor: 'var(--primary-gold)' },
+    },
+    '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.5)' },
+    '& .MuiInputLabel-root.Mui-focused': { color: 'var(--primary-gold)' },
 };
 
 export default FinanceDashboard;

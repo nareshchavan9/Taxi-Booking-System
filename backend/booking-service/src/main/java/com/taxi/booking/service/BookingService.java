@@ -24,6 +24,15 @@ public class BookingService {
         booking.setBookingTime(LocalDateTime.now());
         booking.setStatus("PENDING");
         booking.setFare(0.0); // Will be calculated on completion
+        booking.setPaymentStatus("DUE");
+
+        // Decrement available seats in the cab
+        try {
+            cabClient.decrementSeats(booking.getCabId());
+        } catch (Exception e) {
+            System.err.println("Failed to decrement cab seats: " + e.getMessage());
+        }
+
         return repository.save(booking);
     }
 
@@ -42,6 +51,7 @@ public class BookingService {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Booking not found"));
 
+        String oldStatus = booking.getStatus();
         booking.setStatus(status);
 
         if (status.equals("COMPLETED")) {
@@ -58,9 +68,19 @@ public class BookingService {
                 // For demo, we use companyId 1 and current month
                 String currentMonth = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM")
                         .format(java.time.LocalDate.now());
-                billingClient.addCharge(1L, driverId, driverName, currentMonth, fare);
+                billingClient.addCharge(1L, driverId, driverName, currentMonth, fare, booking.getId());
+
+                // Restore seat in the cab
+                cabClient.incrementSeats(booking.getCabId());
             } catch (Exception e) {
-                System.err.println("Failed to notify billing service: " + e.getMessage());
+                System.err.println("Failed to notify billing service or restore seats: " + e.getMessage());
+            }
+        } else if (status.equals("CANCELLED") && "PENDING".equals(oldStatus)) {
+            // Restore seat if cancelled from PENDING
+            try {
+                cabClient.incrementSeats(booking.getCabId());
+            } catch (Exception e) {
+                System.err.println("Failed to restore seats on cancellation: " + e.getMessage());
             }
         }
 
@@ -73,6 +93,13 @@ public class BookingService {
 
     public Booking cancelBooking(Long id) {
         return updateBookingStatus(id, "CANCELLED");
+    }
+
+    public Booking updatePaymentStatus(Long id, String status) {
+        Booking booking = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Booking not found"));
+        booking.setPaymentStatus(status);
+        return repository.save(booking);
     }
 
     public List<Booking> getEmployeeBookings(Long employeeId) {

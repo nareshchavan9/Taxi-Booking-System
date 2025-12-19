@@ -16,11 +16,13 @@ public class Booking {
     private LocalDateTime bookingTime;
     private String status; // BOOKED, COMPLETED, CANCELLED
     private Double fare;
+    private String paymentStatus; // DUE, PAID
 
     public Booking() {
     }
 
-    public Booking(Long id, Long employeeId, Long cabId, String pickupLocation, String dropLocation, LocalDateTime bookingTime, String status, Double fare) {
+    public Booking(Long id, Long employeeId, Long cabId, String pickupLocation, String dropLocation,
+            LocalDateTime bookingTime, String status, Double fare) {
         this.id = id;
         this.employeeId = employeeId;
         this.cabId = cabId;
@@ -29,6 +31,7 @@ public class Booking {
         this.bookingTime = bookingTime;
         this.status = status;
         this.fare = fare;
+        this.paymentStatus = "DUE";
     }
 
     public Long getId() {
@@ -93,5 +96,13 @@ public class Booking {
 
     public void setFare(Double fare) {
         this.fare = fare;
+    }
+
+    public String getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(String paymentStatus) {
+        this.paymentStatus = paymentStatus;
     }
 }

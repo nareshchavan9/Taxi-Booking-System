@@ -51,4 +51,11 @@ public class BookingController {
     public ResponseEntity<Booking> cancelBooking(@PathVariable Long id) {
         return ResponseEntity.ok(bookingService.cancelBooking(id));
     }
+
+    @PutMapping("/{id}/payment-status")
+    public ResponseEntity<Booking> updatePaymentStatus(
+            @PathVariable Long id,
+            @RequestParam String status) {
+        return ResponseEntity.ok(bookingService.updatePaymentStatus(id, status));
+    }
 }

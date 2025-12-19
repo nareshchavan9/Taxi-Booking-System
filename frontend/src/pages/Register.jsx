@@ -18,7 +18,13 @@ const Register = () => {
     const navigate = useNavigate();
 
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value,
+            // Clear department if switching away from EMPLOYEE
+            ...(name === 'role' && value !== 'EMPLOYEE' ? { department: '' } : {})
+        }));
     };
 
     const handleSubmit = async (e) => {
@@ -135,20 +141,22 @@ const Register = () => {
                                     <MenuItem value="DRIVER">Cab Driver</MenuItem>
                                 </TextField>
                             </Grid>
-                            <Grid item xs={12}>
-                                <TextField
-                                    required
-                                    fullWidth
-                                    label="Department"
-                                    name="department"
-                                    value={formData.department}
-                                    onChange={handleChange}
-                                    InputProps={{
-                                        startAdornment: <InputAdornment position="start"><Business sx={{ color: 'var(--primary-gold)' }} /></InputAdornment>,
-                                    }}
-                                    sx={inputStyles}
-                                />
-                            </Grid>
+                            {formData.role === 'EMPLOYEE' && (
+                                <Grid item xs={12}>
+                                    <TextField
+                                        required
+                                        fullWidth
+                                        label="Department"
+                                        name="department"
+                                        value={formData.department}
+                                        onChange={handleChange}
+                                        InputProps={{
+                                            startAdornment: <InputAdornment position="start"><Business sx={{ color: 'var(--primary-gold)' }} /></InputAdornment>,
+                                        }}
+                                        sx={inputStyles}
+                                    />
+                                </Grid>
+                            )}
                         </Grid>
 
                         <Button

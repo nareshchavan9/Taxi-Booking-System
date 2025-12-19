@@ -14,6 +14,12 @@ public interface CabClient {
     @PutMapping("/cabs/{id}/seats")
     void updateSeats(@PathVariable("id") Long cabId, @RequestParam("seats") int seats);
 
+    @PutMapping("/cabs/{id}/increment-seats")
+    void incrementSeats(@PathVariable("id") Long id);
+
+    @PutMapping("/cabs/{id}/decrement-seats")
+    void decrementSeats(@PathVariable("id") Long id);
+
     @GetMapping("/cabs/{id}")
     com.taxi.booking.dto.CabDTO getCabById(@PathVariable("id") Long id);
 }

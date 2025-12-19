@@ -11,5 +11,6 @@ public interface BillingClient {
             @RequestParam("driverId") Long driverId,
             @RequestParam("driverName") String driverName,
             @RequestParam("month") String month,
-            @RequestParam("amount") Double amount);
+            @RequestParam("amount") Double amount,
+            @RequestParam("bookingId") Long bookingId);
 }

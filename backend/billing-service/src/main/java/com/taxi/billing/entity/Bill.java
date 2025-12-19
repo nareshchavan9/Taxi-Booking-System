@@ -14,6 +14,7 @@ public class Bill {
     private String month; // Format: YYYY-MM
     private Double totalAmount;
     private String status; // PAID, DUE
+    private Long bookingId;
 
     public Bill() {
     }
@@ -27,6 +28,7 @@ public class Bill {
         this.month = month;
         this.totalAmount = totalAmount;
         this.status = status;
+        this.bookingId = null;
     }
 
     public Long getId() {
@@ -83,5 +85,13 @@ public class Bill {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Long getBookingId() {
+        return bookingId;
+    }
+
+    public void setBookingId(Long bookingId) {
+        this.bookingId = bookingId;
     }
 }
